@@ -1,8 +1,9 @@
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View, Pressable } from 'react-native';
 import { useState } from 'react';
+import { Link } from 'expo-router';
 
-export default function App() {
+export default function HomeScreen() {
   const [likes, setLikes] = useState(0);
   return (
     <View style={styles.container}>
@@ -13,6 +14,11 @@ export default function App() {
         <Text style = {styles.buttonText}>Like</Text>
       </Pressable>
       <StatusBar style="auto" />
+      <Link href="/events" asChild>
+        <Pressable style={styles.button}>
+          <Text style={styles.buttonText}>Events</Text>
+        </Pressable>
+      </Link>
     </View>
   );
 }
