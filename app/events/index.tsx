@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { FlatList, Text, TextInput, View, StyleSheet, Platform } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context"
+import { FlatList, Text, TextInput, View, StyleSheet, Platform, ActivityIndicator, Pressable } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
-import { events } from "../../src/data/events";
-import EventRow from "../../src/components/EventRow"
+import { useEvents } from "../../src/hooks/useEvents";
+import EventRow from "../../src/components/EventRow";
 
 export default function EventsScreen() {
+    const { data: events = [], isPending, isError, error, refetch, isFetching } = useEvents(); 
     const [savedIds, setSaveIds] = useState<number[]>([]);
     const toggleSaved = (id: number) => {
         if (savedIds.includes(id)) {
@@ -19,6 +20,31 @@ export default function EventsScreen() {
     const filteredEvents = events.filter((event) => {
         return (event.title.toLowerCase().includes(search.toLowerCase()))
     });
+
+    if (isPending) {
+        return (
+            <SafeAreaView style={styles.safeView}>
+                <View style={styles.loadingContainer}><ActivityIndicator size="large" />
+                    <Text style={styles.statusText}>Is loading...</Text>
+                </View>
+            </SafeAreaView>
+        );
+    };
+
+    if (isError) {
+        return (
+            <SafeAreaView style={styles.safeView}>
+                <View style={styles.loadingContainer}>
+                    <Text style={styles.statusText}>Could not load events</Text>
+                    <Text style={styles.errorText}>{error?.message}</Text>
+                    <Pressable style={styles.button} onPress={() => refetch()}>
+                        <Text style={styles.buttonText}>Try again</Text>
+                    </Pressable>
+                </View>
+            </SafeAreaView>
+        );
+    };
+
     return (
         <SafeAreaView style={styles.safeView}>
             <View style={styles.container}>
@@ -31,6 +57,8 @@ export default function EventsScreen() {
                 <FlatList
                 ListEmptyComponent={<Text>No events match</Text>}
                 data={filteredEvents}
+                refreshing={isFetching}
+                onRefresh={ () => refetch() }
                 renderItem={({item}) => (
                     <EventRow
                         event={item}
@@ -57,5 +85,32 @@ const styles = StyleSheet.create({
     topText: {
         paddingLeft: 8,
         marginBottom: 8,
+    },
+    errorText: {
+        fontSize: 24,
+        color: 'gray',
+        margin: 8,
+    },
+    loadingContainer: {
+        flex: 1,
+        backgroundColor: '#fff',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    statusText: {
+        fontSize: 32,
+        fontWeight: "bold",
+        margin: 8,
+    },
+    button: {
+        margin: 8,
+        minHeight: 44,
+        backgroundColor: '#3677e0',
+        borderRadius: 8,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    buttonText: {
+        fontSize: 28,
     },
 });

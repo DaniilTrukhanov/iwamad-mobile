@@ -23,12 +23,14 @@ const styles = StyleSheet.create({
     },
     text: {
         fontSize: 32,
+        margin: 8,
     },
     button: {
         minHeight: 44,
-        backgroundColor: 'gray'
+        backgroundColor: '#3677e0',
+        margin: 8,
     },
     buttonText: {
-        fontSize: 32,
-    }
+        fontSize: 28,
+    },
 });
